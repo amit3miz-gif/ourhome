@@ -1,18 +1,32 @@
 import mongoose from "mongoose";
 
-import type { ShoppingItem, ShoppingList, ShoppingStore } from "./shopping.js";
+import type { RecipeMultiplier, ShoppingItem, ShoppingList, ShoppingStore } from "./shopping.js";
 
 type ItemDoc = Omit<ShoppingItem, "id"> & { _id: mongoose.Types.ObjectId };
-type ListDoc = { _id: string; recipeIds: string[]; items: ItemDoc[] };
+type ListDoc = { _id: string; recipeIds: string[]; multipliers: RecipeMultiplier[]; items: ItemDoc[] };
 
 const itemSchema = new mongoose.Schema<ItemDoc>({
   text: { type: String, required: true },
   bought: { type: Boolean, required: true },
   recipeId: String,
+  edited: Boolean,
 });
 
+const multiplierSchema = new mongoose.Schema<RecipeMultiplier>(
+  {
+    recipeId: { type: String, required: true },
+    multiplier: { type: Number, required: true },
+  },
+  { _id: false },
+);
+
 const listSchema = new mongoose.Schema<ListDoc>(
-  { _id: { type: String, required: true }, recipeIds: [String], items: [itemSchema] },
+  {
+    _id: { type: String, required: true },
+    recipeIds: [String],
+    multipliers: [multiplierSchema],
+    items: [itemSchema],
+  },
   { versionKey: false },
 );
 
@@ -24,7 +38,8 @@ const CURRENT = { _id: "current" };
 
 // The rest of the app knows only "id", so MongoDB's _id stays inside this file.
 function toItem(doc: ItemDoc): ShoppingItem {
-  return { id: doc._id.toString(), text: doc.text, bought: doc.bought, recipeId: doc.recipeId };
+  const { _id, text, bought, recipeId, edited } = doc;
+  return { id: _id.toString(), text, bought, recipeId, edited };
 }
 
 function newItem(text: string, recipeId?: string): ItemDoc {
@@ -38,12 +53,17 @@ function toObjectIds(ids: string[]) {
 
 async function getList(): Promise<ShoppingList> {
   const doc = await ListModel.findOne(CURRENT).lean();
-  return { recipeIds: [...(doc?.recipeIds ?? [])], items: (doc?.items ?? []).map(toItem) };
+  return {
+    recipeIds: [...(doc?.recipeIds ?? [])],
+    // A list saved before there were multipliers does not have the field.
+    multipliers: (doc?.multipliers ?? []).map(({ recipeId, multiplier }) => ({ recipeId, multiplier })),
+    items: (doc?.items ?? []).map(toItem),
+  };
 }
 
 // Creates the document the first time something is added.
 async function ensureList() {
-  await ListModel.updateOne(CURRENT, { $setOnInsert: { recipeIds: [], items: [] } }, { upsert: true });
+  await ListModel.updateOne(CURRENT, { $setOnInsert: { recipeIds: [], multipliers: [], items: [] } }, { upsert: true });
 }
 
 // Uses the default Mongoose connection, so call mongoose.connect() first.
@@ -55,12 +75,30 @@ export function createMongoShoppingStore(): ShoppingStore {
       // Matches only while the recipe is unchecked, so its items are never added twice.
       await ListModel.updateOne(
         { ...CURRENT, recipeIds: { $ne: recipeId } },
-        { $push: { recipeIds: recipeId, items: { $each: ingredients.map((text) => newItem(text, recipeId)) } } },
+        {
+          $push: {
+            recipeIds: recipeId,
+            items: { $each: ingredients.map((text) => newItem(text, recipeId)) },
+          },
+        },
       );
       return getList();
     },
+    async setMultiplier(recipeId, multiplier) {
+      const result = await ListModel.updateOne(
+        { ...CURRENT, "multipliers.recipeId": recipeId },
+        { $set: { "multipliers.$.multiplier": multiplier } },
+      );
+      if (result.matchedCount === 0) {
+        await ListModel.updateOne(
+          { ...CURRENT, recipeIds: recipeId, "multipliers.recipeId": { $ne: recipeId } },
+          { $push: { multipliers: { recipeId, multiplier } } },
+        );
+      }
+      return getList();
+    },
     async removeRecipe(recipeId) {
-      await ListModel.updateOne(CURRENT, { $pull: { recipeIds: recipeId, items: { recipeId } } });
+      await ListModel.updateOne(CURRENT, { $pull: { recipeIds: recipeId, multipliers: { recipeId }, items: { recipeId } } });
       return getList();
     },
     async addItem(text) {
@@ -74,7 +112,7 @@ export function createMongoShoppingStore(): ShoppingStore {
       if (!mongoose.isValidObjectId(id)) return null;
       // Only the fields that were sent; "$" is the matching item.
       const fields = {
-        ...(text !== undefined && { "items.$.text": text }),
+        ...(text !== undefined && { "items.$.text": text, "items.$.edited": true }),
         ...(bought !== undefined && { "items.$.bought": bought }),
       };
       const doc = await ListModel.findOneAndUpdate(
@@ -107,7 +145,7 @@ export function createMongoShoppingStore(): ShoppingStore {
       return getList();
     },
     async clear() {
-      await ListModel.updateOne(CURRENT, { $set: { recipeIds: [], items: [] } });
+      await ListModel.updateOne(CURRENT, { $set: { recipeIds: [], multipliers: [], items: [] } });
       return getList();
     },
   };

@@ -26,6 +26,16 @@ const app = createApp({
   shopping: createMongoShoppingStore(),
 });
 
-app.listen(port, () => {
+// Express calls this both when the server is up and when it could not start.
+app.listen(port, (error?: NodeJS.ErrnoException) => {
+  if (error) {
+    console.error(
+      error.code === "EADDRINUSE"
+        ? `Port ${port} is already in use. Stop the other server, or set a different PORT.`
+        : `Could not start the server: ${error.message}`,
+    );
+    process.exit(1);
+  }
+
   console.log(`Server is running on http://localhost:${port}`);
 });

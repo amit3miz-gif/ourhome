@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { keepNumberOrder } from "../bidi";
 import { filterByCategory, usedCategories } from "../categories";
 import CategoryFilter from "../CategoryFilter";
 import { NO_SERVER } from "../messages";
@@ -9,7 +10,7 @@ import EditItemForm from "./EditItemForm";
 import RecipeChecklist from "./RecipeChecklist";
 import RowParts from "./RowParts";
 import ShoppingItemRow from "./ShoppingItemRow";
-import type { ShoppingItem, ShoppingList, ShoppingRow } from "./types";
+import { multiplierOf, type ShoppingItem, type ShoppingList, type ShoppingRow } from "./types";
 
 type Popup = { kind: "edit"; item: ShoppingItem } | { kind: "parts"; ids: string[] };
 
@@ -22,13 +23,14 @@ async function getJson<T>(url: string): Promise<T> {
 }
 
 export default function ShoppingPage() {
-  const [list, setList] = useState<ShoppingList>({ recipeIds: [], rows: [] });
+  const [list, setList] = useState<ShoppingList>({ recipeIds: [], multipliers: [], rows: [] });
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [chosenCategory, setChosenCategory] = useState<string | null>(null);
   const [newText, setNewText] = useState("");
   const [popup, setPopup] = useState<Popup | null>(null);
   const [error, setError] = useState("");
   const lastLoad = useRef(0);
+  const lastChange = useRef<Promise<unknown>>(Promise.resolve());
 
   async function load() {
     const thisLoad = ++lastLoad.current;
@@ -52,7 +54,15 @@ export default function ShoppingPage() {
 
   // Sends a change and loads the list again, which also brings changes from the other phone.
   // Resolves to an error message, or null when it worked.
-  async function send(method: string, path: string, body?: object): Promise<string | null> {
+  // Changes are sent one after the other, so quick clicks reach the server in their order.
+  function send(method: string, path: string, body?: object): Promise<string | null> {
+    const result = lastChange.current.then(() => sendNow(method, path, body));
+    lastChange.current = result;
+    return result;
+  }
+
+  // Never rejects, so a failed change does not stop the next ones.
+  async function sendNow(method: string, path: string, body?: object): Promise<string | null> {
     let message: string | null = null;
     try {
       const res = await fetch(`/api/shopping${path}`, {
@@ -63,7 +73,7 @@ export default function ShoppingPage() {
       if (res.status === 404) {
         // Already deleted, which is fine if deleting is what was asked.
         message = method === "DELETE" ? null : "זה כבר לא קיים. הרשימה עודכנה.";
-      } else if (res.status === 400) {
+      } else if (res.status === 400 && path.startsWith("/items")) {
         message = "צריך לכתוב מה לקנות.";
       } else if (!res.ok) {
         message = "הפעולה נכשלה. כדאי לנסות שוב.";
@@ -104,7 +114,7 @@ export default function ShoppingPage() {
 
   function deleteRow(row: ShoppingRow) {
     const count = row.items.length;
-    if (count > 1 && !window.confirm(`למחוק את "${row.text}"? יימחקו כל ${count} הפריטים שבשורה.`)) return;
+    if (count > 1 && !window.confirm(`למחוק את "${keepNumberOrder(row.text)}"? יימחקו כל ${count} הפריטים שבשורה.`)) return;
     change("DELETE", "/items", { ids: idsOf(row) });
   }
 
@@ -117,9 +127,14 @@ export default function ShoppingPage() {
   const category = usedCategories(recipes).find((used) => used === chosenCategory) ?? null;
   const recipeNameOf = (item: ShoppingItem) => recipes.find((recipe) => recipe.id === item.recipeId)?.name;
   // Each recipe once, even if two of its ingredients are in the row.
-  const recipeNamesOf = (row: ShoppingRow) => [
-    ...new Set(row.items.map(recipeNameOf).filter((name) => name !== undefined)),
-  ];
+  const recipesOf = (row: ShoppingRow) =>
+    recipes
+      .filter((recipe) => row.items.some((item) => item.recipeId === recipe.id))
+      .map(({ id, name }) => {
+        // Nothing to show if all its items in the row were edited, because those are not multiplied.
+        const isScaled = row.items.some((item) => item.recipeId === id && !item.edited);
+        return { id, name, multiplier: isScaled ? multiplierOf(list, id) : 1 };
+      });
 
   const bought = list.rows.filter((row) => row.bought);
   const sortedRows = [...list.rows.filter((row) => !row.bought), ...bought];
@@ -140,8 +155,9 @@ export default function ShoppingPage() {
         <CategoryFilter recipes={recipes} selected={category} onSelect={setChosenCategory} />
         <RecipeChecklist
           recipes={filterByCategory(recipes, category)}
-          checkedIds={list.recipeIds}
+          list={list}
           onToggle={(recipe, checked) => change(checked ? "PUT" : "DELETE", `/recipes/${recipe.id}`)}
+          onMultiplierChange={(recipe, multiplier) => change("PUT", `/recipes/${recipe.id}`, { multiplier })}
         />
       </section>
 
@@ -163,7 +179,7 @@ export default function ShoppingPage() {
             <ShoppingItemRow
               key={row.items[0].id}
               row={row}
-              recipeNames={recipeNamesOf(row)}
+              recipes={recipesOf(row)}
               onToggleBought={() => change("PATCH", "/items", { ids: idsOf(row), bought: !row.bought })}
               onEdit={() => editRow(row)}
               onDelete={() => deleteRow(row)}
@@ -207,6 +223,11 @@ export default function ShoppingPage() {
           <EditItemForm
             initialText={popup.item.text}
             onSave={async (text) => {
+              // Saving without a change must not turn a scaled amount into a fixed one.
+              if (text.trim() === popup.item.text) {
+                show(null);
+                return null;
+              }
               const message = await send("PATCH", `/items/${popup.item.id}`, { text });
               if (message === null) show(null);
               return message;

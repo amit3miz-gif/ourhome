@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
 
+import { keepNumberOrder, removeMarks } from "../bidi";
+
 type Props = {
   initialText: string;
   // Resolves to an error message, or null when the item was saved.
@@ -8,13 +10,13 @@ type Props = {
 };
 
 export default function EditItemForm({ initialText, onSave, onCancel }: Props) {
-  const [text, setText] = useState(initialText);
+  const [text, setText] = useState(keepNumberOrder(initialText));
   const [error, setError] = useState("");
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
-    setError((await onSave(text)) ?? "");
+    setError((await onSave(removeMarks(text))) ?? "");
   }
 
   return (

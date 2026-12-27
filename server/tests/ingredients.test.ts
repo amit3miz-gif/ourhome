@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { mergeItems, parseIngredient } from "../src/ingredients.js";
+import { parseIngredient } from "../../shared/ingredients.js";
+import { mergeItems } from "../src/ingredients.js";
 
 describe("parseIngredient", () => {
   it.each([

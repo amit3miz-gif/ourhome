@@ -1,7 +1,8 @@
 import cors from "cors";
 import express from "express";
 
-import { mergeItems } from "./ingredients.js";
+import { isMultiplier, MAX_MULTIPLIER, MIN_MULTIPLIER } from "../../shared/multiplier.js";
+import { mergeItems, scaleItems } from "./ingredients.js";
 import { cleanCategories, validateRecipe, type NewRecipe, type RecipeStore } from "./recipes.js";
 import {
   addDays,
@@ -20,6 +21,7 @@ import {
   validateItemChange,
   validateNewItem,
   type ItemChange,
+  type ShoppingList,
   type ShoppingStore,
 } from "./shopping.js";
 
@@ -36,6 +38,11 @@ function toNewRecipe(body: Omit<NewRecipe, "categories"> & { categories?: string
 
 function toNewScheduleItem({ title, date, time, type, assignee, repeat }: NewScheduleItem): NewScheduleItem {
   return { title: title.trim(), date, time, type, assignee, repeat };
+}
+
+// The list as it is shown: the amounts fit the chosen quantity of each recipe.
+function toShownList(list: ShoppingList): ShoppingList {
+  return { ...list, items: scaleItems(list.items, list.multipliers) };
 }
 
 type Stores = { recipes: RecipeStore; schedule: ScheduleStore; shopping: ShoppingStore };
@@ -160,24 +167,34 @@ export function createApp({ recipes, schedule, shopping }: Stores) {
   });
 
   app.get("/api/shopping", async (_req, res) => {
-    const list = await shopping.get();
+    const list = toShownList(await shopping.get());
     // Items are saved one by one and merged only here, so unchecking a recipe removes just its part.
     res.json({ ...list, rows: mergeItems(list.items) });
   });
 
-  // Checks a recipe for this week and adds its ingredients to the list.
+  // Checks a recipe for this week and adds its ingredients to the list. With "multiplier" in
+  // the body it also chooses how much to make, for a recipe that is already checked too.
   app.put("/api/shopping/recipes/:recipeId", async (req, res) => {
     const recipe = await recipes.get(req.params.recipeId);
     if (!recipe) {
       res.status(404).json({ error: "recipe not found" });
       return;
     }
-    res.json(await shopping.addRecipe(recipe.id, recipe.ingredients));
+    const multiplier = req.body?.multiplier;
+    if (multiplier !== undefined && !isMultiplier(multiplier)) {
+      res.status(400).json({
+        error: `multiplier must be between ${MIN_MULTIPLIER} and ${MAX_MULTIPLIER}, in steps of a half`,
+      });
+      return;
+    }
+    let list = await shopping.addRecipe(recipe.id, recipe.ingredients);
+    if (multiplier !== undefined) list = await shopping.setMultiplier(recipe.id, multiplier);
+    res.json(toShownList(list));
   });
 
   // Unchecks a recipe and removes its items. Fine to repeat, so there is no 404 here.
   app.delete("/api/shopping/recipes/:recipeId", async (req, res) => {
-    res.json(await shopping.removeRecipe(req.params.recipeId));
+    res.json(toShownList(await shopping.removeRecipe(req.params.recipeId)));
   });
 
   app.post("/api/shopping/items", async (req, res) => {
@@ -206,7 +223,8 @@ export function createApp({ recipes, schedule, shopping }: Stores) {
       res.status(404).json({ error: "shopping item not found" });
       return;
     }
-    res.json(item);
+    const { multipliers } = await shopping.get();
+    res.json(scaleItems([item], multipliers)[0]);
   });
 
   // Marks all the items of a merged row.
@@ -248,11 +266,11 @@ export function createApp({ recipes, schedule, shopping }: Stores) {
   });
 
   app.delete("/api/shopping/bought", async (_req, res) => {
-    res.json(await shopping.removeBought());
+    res.json(toShownList(await shopping.removeBought()));
   });
 
   app.delete("/api/shopping", async (_req, res) => {
-    res.json(await shopping.clear());
+    res.json(toShownList(await shopping.clear()));
   });
 
   return app;

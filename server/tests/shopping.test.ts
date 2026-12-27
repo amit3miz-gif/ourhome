@@ -38,8 +38,8 @@ describe("shopping API", () => {
 
   // The list as it is saved, without the merged rows.
   async function getList(): Promise<ShoppingList> {
-    const { recipeIds, items } = await getAll();
-    return { recipeIds, items };
+    const { rows, ...list } = await getAll();
+    return list;
   }
 
   const rowTexts = async () => (await getAll()).rows.map((row) => row.text);
@@ -50,7 +50,7 @@ describe("shopping API", () => {
   const change = (id: string, body: object) => request(app).patch(`/api/shopping/items/${id}`).send(body);
 
   it("starts empty", async () => {
-    expect(await getList()).toEqual({ recipeIds: [], items: [] });
+    expect(await getList()).toEqual({ recipeIds: [], multipliers: [], items: [] });
   });
 
   it("adds each ingredient of a checked recipe as a linked item", async () => {
@@ -59,6 +59,7 @@ describe("shopping API", () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
       recipeIds: [id],
+      multipliers: [],
       items: [
         { id: expect.any(String), text: "4 ביצים", bought: false, recipeId: id },
         { id: expect.any(String), text: "6 עגבניות", bought: false, recipeId: id },
@@ -97,7 +98,7 @@ describe("shopping API", () => {
 
   it("returns 404 when checking a recipe that does not exist", async () => {
     expect((await check("99")).status).toBe(404);
-    expect(await getList()).toEqual({ recipeIds: [], items: [] });
+    expect(await getList()).toEqual({ recipeIds: [], multipliers: [], items: [] });
   });
 
   it("deleting a recipe removes it from the list", async () => {
@@ -119,7 +120,7 @@ describe("shopping API", () => {
     const { id } = await addItem("חלב");
     await addItem("לחם");
     expect((await change(id, { bought: true })).body).toEqual({ id, text: "חלב", bought: true });
-    expect((await change(id, { text: " חלב 3% " })).body).toEqual({ id, text: "חלב 3%", bought: true });
+    expect((await change(id, { text: " חלב 3% " })).body).toEqual({ id, text: "חלב 3%", bought: true, edited: true });
     expect((await change(id, { bought: false })).body.bought).toBe(false);
     expect(await texts()).toEqual(["חלב 3%", "לחם"]);
   });
@@ -155,7 +156,7 @@ describe("shopping API", () => {
 
     const res = await request(app).delete("/api/shopping");
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ recipeIds: [], items: [] });
+    expect(res.body).toEqual({ recipeIds: [], multipliers: [], items: [] });
     await check(id);
     expect(await texts()).toEqual(["מלפפון"]);
   });
@@ -174,6 +175,78 @@ describe("shopping API", () => {
 
     await uncheck(first);
     expect(await rowTexts()).toEqual(["ביצים: 2 + ללא כמות"]);
+  });
+
+  describe("multiplier", () => {
+    const setMultiplier = (id: string, multiplier: unknown) =>
+      request(app).put(`/api/shopping/recipes/${id}`).send({ multiplier });
+
+    it("makes a checked recipe as written, until another quantity is chosen", async () => {
+      const id = await addRecipe("שקשוקה", ["4 ביצים"]);
+      expect((await check(id)).body.multipliers).toEqual([]);
+      expect(await rowTexts()).toEqual(["4 ביצים"]);
+
+      const res = await setMultiplier(id, 1.5);
+      expect(res.status).toBe(200);
+      expect(res.body.multipliers).toEqual([{ recipeId: id, multiplier: 1.5 }]);
+      expect(await rowTexts()).toEqual(["6 ביצים"]);
+    });
+
+    it("can check a recipe and choose its quantity together", async () => {
+      const id = await addRecipe("עוגה", ["200 גרם קמח"]);
+      expect((await setMultiplier(id, 2)).body.recipeIds).toEqual([id]);
+      expect(await rowTexts()).toEqual(["400 גרם קמח"]);
+    });
+
+    it("multiplies the merged list, and always from the original amounts", async () => {
+      const first = await addRecipe("שקשוקה", ["4 ביצים", "מלח לפי הטעם"]);
+      const second = await addRecipe("חביתה", ["3 ביצים"]);
+      await check(first);
+      await check(second);
+      await addItem("2 ביצים");
+
+      await setMultiplier(first, 2);
+      expect(await rowTexts()).toEqual(["13 ביצים", "מלח לפי הטעם"]);
+      for (const multiplier of [2.5, 0.5, 10, 1]) await setMultiplier(first, multiplier);
+      expect(await rowTexts()).toEqual(["9 ביצים", "מלח לפי הטעם"]);
+      expect((await getList()).items).toHaveLength(4);
+    });
+
+    it("does not change the recipe, and keeps items marked as bought", async () => {
+      const id = await addRecipe("שקשוקה", ["4 ביצים"]);
+      await check(id);
+      const [item] = (await getList()).items;
+      await change(item.id, { bought: true });
+      await setMultiplier(id, 2);
+      expect((await getAll()).rows).toMatchObject([{ text: "8 ביצים", bought: true }]);
+      expect((await change(item.id, { bought: false })).body.text).toBe("8 ביצים");
+      expect((await request(app).get("/api/recipes")).body[0].ingredients).toEqual(["4 ביצים"]);
+    });
+
+    it("does not multiply an item after its text was edited", async () => {
+      const id = await addRecipe("שקשוקה", ["4 ביצים", "2 בצל"]);
+      await setMultiplier(id, 1.5);
+      const res = await change((await getList()).items[0].id, { text: "5 ביצים" });
+      expect(res.body.text).toBe("5 ביצים");
+      await setMultiplier(id, 2);
+      expect(await rowTexts()).toEqual(["5 ביצים", "4 בצל"]);
+    });
+
+    it("unchecking forgets the quantity", async () => {
+      const id = await addRecipe("שקשוקה", ["4 ביצים"]);
+      await setMultiplier(id, 2);
+      expect((await uncheck(id)).body).toEqual({ recipeIds: [], multipliers: [], items: [] });
+      await check(id);
+      expect(await rowTexts()).toEqual(["4 ביצים"]);
+    });
+
+    it.each([0, -1, 0.25, 1.2, 10.5, "2", null])("refuses the multiplier %j", async (multiplier) => {
+      const id = await addRecipe("שקשוקה", ["4 ביצים"]);
+      const res = await setMultiplier(id, multiplier);
+      expect(res.status).toBe(400);
+      expect(res.body.error).toContain("multiplier");
+      expect((await getList()).recipeIds).toEqual([]);
+    });
   });
 
   it("marks all the items of a merged row, and only them", async () => {
