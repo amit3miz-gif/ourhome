@@ -1,50 +1,48 @@
-import { CalendarDays, ChefHat, ShoppingCart } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef } from "react";
+import { Navigate, useLocation, useNavigationType } from "react-router";
 
-import RecipesPage from "./RecipesPage";
-import SchedulePage from "./schedule/SchedulePage";
-import ShoppingPage from "./shopping/ShoppingPage";
-
-const TABS = [
-  { id: "schedule", label: "לו״ז", title: "הלו״ז שלנו", Icon: CalendarDays, Page: SchedulePage },
-  { id: "recipes", label: "מתכונים", title: "המתכונים שלנו", Icon: ChefHat, Page: RecipesPage },
-  { id: "shopping", label: "קניות", title: "הקניות שלנו", Icon: ShoppingCart, Page: ShoppingPage },
-] as const;
+import { pageAt } from "./navigation";
+import { MenuButton, Sidebar, SidebarButton, useSidebarOpen, useWideScreen } from "./SideMenu";
 
 export default function App() {
-  const [active, setActive] = useState<(typeof TABS)[number]>(TABS[0]);
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  const isWide = useWideScreen();
+  const [sidebarOpen, toggleSidebar] = useSidebarOpen();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const page = pageAt(pathname);
+  const shownPath = useRef(page?.path);
 
+  useEffect(() => {
+    if (!page) return;
+    document.title = `${page.label} · OurHome`;
+    // Not when the site has just been loaded.
+    if (shownPath.current === page.path) return;
+    shownPath.current = page.path;
+    // Tells a screen reader which page was opened.
+    heading.current?.focus({ preventScroll: true });
+    // On "back" the browser returns to the old place by itself.
+    if (navigationType !== "POP") window.scrollTo(0, 0);
+  }, [page, navigationType]);
+
+  if (!page) return <Navigate to="/" replace />;
   return (
     <>
       <header className="site-header">
-        <div className="site-header-content">
-          <span className="brand">OurTime</span>
-          <nav className="tabs">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                aria-current={tab === active ? "page" : undefined}
-                onClick={() => setActive(tab)}
-              >
-                <tab.Icon aria-hidden />
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-        </div>
+        {isWide ? <SidebarButton open={sidebarOpen} onToggle={toggleSidebar} /> : <MenuButton />}
+        {/* A small copy of design/logo.png without the empty space around it. */}
+        <img className="logo" src="/logo-header.png" alt="OurHome" width={400} height={144} />
       </header>
-      <main>
-        <h1>{active.title}</h1>
-
-        {/* Pages stay mounted, so a tab change keeps the week that is shown. Shopping is the
-            exception: it loads again on every visit, to show new recipes and items. */}
-        {TABS.map(({ id, Page }) => (
-          <div key={id} hidden={id !== active.id}>
-            {(id !== "shopping" || id === active.id) && <Page />}
-          </div>
-        ))}
-      </main>
+      <div className={isWide && sidebarOpen ? "with-sidebar" : undefined}>
+        {isWide && <Sidebar open={sidebarOpen} />}
+        <main>
+          <h1 ref={heading} tabIndex={-1}>
+            {page.title}
+          </h1>
+          {/* Loaded again on every visit, so it also shows changes from the other phone. */}
+          <page.Page key={page.path} />
+        </main>
+      </div>
     </>
   );
 }

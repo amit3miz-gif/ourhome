@@ -53,7 +53,6 @@
   --text-lg: 1.15rem;
   --text-xl: 1.4rem;
   --text-title: 2.25rem;
-  --text-brand: 1.6rem;
   --weight-normal: 400;
   --weight-medium: 500;
   --weight-bold: 700;
@@ -66,8 +65,16 @@
   --space-lg: 24px;
   --space-xl: 40px;
 
+  /* The page: the space on both sides of its content, and its widest size with that space */
+  --page-padding: 24px;
+  --page-max: 1440px;
+
   /* Sizes of buttons and fields */
+  --logo: 48px;
   --control: 40px;
+  --control-large: 46px;
+  --sidebar: 230px;
+  --drawer: 300px;
   --control-small: 34px;
   --icon: 20px;
   --checkbox: 18px;
@@ -86,14 +93,21 @@
 
   /* Movement */
   --speed: 150ms;
+  --speed-drawer: 220ms;
   --lift: -2px;
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --page-padding: 36px;
+  }
 }
 
 @media (max-width: 600px) {
   :root {
+    --page-padding: 16px;
     --text-title: 1.75rem;
     --text-xl: 1.25rem;
-    --text-brand: 1.4rem;
     --space-lg: 18px;
     --space-xl: 28px;
   }
@@ -102,6 +116,7 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --speed: 0ms;
+    --speed-drawer: 0ms;
     --lift: 0px;
   }
 }

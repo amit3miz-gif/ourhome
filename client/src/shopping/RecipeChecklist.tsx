@@ -33,7 +33,7 @@ function SavedQuantity({ multiplier, label, onSave }: SavedQuantityProps) {
 }
 
 export default function RecipeChecklist({ recipes, list, onToggle, onMultiplierChange }: Props) {
-  if (recipes.length === 0) return <p className="note">אין עדיין מתכונים. אפשר להוסיף בטאב "מתכונים".</p>;
+  if (recipes.length === 0) return <p className="note">אין עדיין מתכונים. אפשר להוסיף בעמוד "מתכונים".</p>;
   return (
     <ul className="recipe-checklist">
       {recipes.map((recipe) => {
