@@ -1,6 +1,7 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 
+import { MAX_INSTRUCTIONS_LENGTH } from "../../shared/instructions.js";
 import { createApp } from "../src/app.js";
 import { createMemoryRecipeStore } from "../src/recipes.js";
 import { createMemoryScheduleStore } from "../src/schedule.js";
@@ -171,5 +172,73 @@ describe("recipes API", () => {
       .send({ name: "סלט", ingredients: ["מלפפון"], categories });
     expect(res.status).toBe(400);
     expect(res.body.error).toContain("categories");
+  });
+
+  it("saves the instructions as they were written, without spaces around them", async () => {
+    const app = newApp();
+    const created = await request(app)
+      .post("/api/recipes")
+      .send({ name: "סלט", ingredients: ["מלפפון"], instructions: "\n לחתוך\n\nלערבב  \n" });
+    expect(created.status).toBe(201);
+    expect(created.body.instructions).toBe("לחתוך\n\nלערבב");
+
+    const list = await request(app).get("/api/recipes");
+    expect(list.body[0].instructions).toBe("לחתוך\n\nלערבב");
+  });
+
+  it.each([undefined, "", " \n "])("has no instructions when %j is sent", async (instructions) => {
+    const res = await request(newApp())
+      .post("/api/recipes")
+      .send({ name: "סלט", ingredients: ["מלפפון"], instructions });
+    expect(res.status).toBe(201);
+    expect(res.body).not.toHaveProperty("instructions");
+  });
+
+  it("replaces the instructions in an update, and clears them when they are empty", async () => {
+    const app = newApp();
+    const recipe = { name: "סלט", ingredients: ["מלפפון"] };
+    const { body } = await request(app)
+      .post("/api/recipes")
+      .send({ ...recipe, instructions: "לחתוך" });
+
+    const changed = await request(app)
+      .put(`/api/recipes/${body.id}`)
+      .send({ ...recipe, instructions: "לגרר" });
+    expect(changed.body.instructions).toBe("לגרר");
+
+    await request(app)
+      .put(`/api/recipes/${body.id}`)
+      .send({ ...recipe, instructions: "" });
+    const list = await request(app).get("/api/recipes");
+    expect(list.body[0]).not.toHaveProperty("instructions");
+  });
+
+  it("accepts instructions up to the maximum length", async () => {
+    const send = (instructions: string) =>
+      request(newApp())
+        .post("/api/recipes")
+        .send({ name: "סלט", ingredients: ["מלפפון"], instructions });
+    expect((await send("א".repeat(MAX_INSTRUCTIONS_LENGTH) + "\n")).status).toBe(201);
+    const tooLong = await send("א".repeat(MAX_INSTRUCTIONS_LENGTH + 1));
+    expect(tooLong.status).toBe(400);
+    expect(tooLong.body.error).toContain("instructions");
+  });
+
+  it.each([null, 5, ["לחתוך"]])("refuses the instructions %j", async (instructions) => {
+    const res = await request(newApp())
+      .post("/api/recipes")
+      .send({ name: "סלט", ingredients: ["מלפפון"], instructions });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain("instructions");
+  });
+
+  it("adds only the ingredients to the shopping list", async () => {
+    const app = newApp();
+    const { body } = await request(app)
+      .post("/api/recipes")
+      .send({ name: "סלט", ingredients: ["2 מלפפונים"], instructions: "לקלף 3 גזרים\nלערבב" });
+    await request(app).put(`/api/shopping/recipes/${body.id}`);
+    const list = await request(app).get("/api/shopping");
+    expect(list.body.items.map((item: { text: string }) => item.text)).toEqual(["2 מלפפונים"]);
   });
 });

@@ -1,7 +1,11 @@
+import { MAX_INSTRUCTIONS_LENGTH } from "../../shared/instructions.js";
+
 export type Recipe = {
   id: string;
   name: string;
   ingredients: string[];
+  // Free text, one step in every line.
+  instructions?: string;
   prepTimeMinutes?: number;
   categories: string[];
 };
@@ -70,11 +74,17 @@ export function cleanCategories(categories: string[]): string[] {
 // Returns an error message, or null when the input is a valid recipe.
 export function validateRecipe(body: unknown): string | null {
   if (typeof body !== "object" || body === null) return "Body must be a JSON object";
-  const { name, ingredients, prepTimeMinutes, categories } = body as Record<string, unknown>;
+  const { name, ingredients, instructions, prepTimeMinutes, categories } = body as Record<string, unknown>;
   if (typeof name !== "string" || name.trim() === "") return "name is required";
   if (!Array.isArray(ingredients) || ingredients.length === 0) return "ingredients must be a non-empty list";
   if (!ingredients.every((item) => typeof item === "string" && item.trim() !== "")) {
     return "every ingredient must be a non-empty string";
+  }
+  if (instructions !== undefined) {
+    if (typeof instructions !== "string") return "instructions must be text";
+    if (instructions.trim().length > MAX_INSTRUCTIONS_LENGTH) {
+      return `instructions can be up to ${MAX_INSTRUCTIONS_LENGTH} characters long`;
+    }
   }
   // Prep time is optional, but when it is sent it must make sense.
   if (prepTimeMinutes !== undefined && (!Number.isInteger(prepTimeMinutes) || (prepTimeMinutes as number) < 1)) {

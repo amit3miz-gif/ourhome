@@ -7,7 +7,7 @@ Built with React, Express, MongoDB and TypeScript, step by step with AI coding t
 ## What it does now
 
 - **Weekly schedule:** a Sunday to Saturday board of events and tasks, each assigned to one person or both. Items can repeat daily or weekly, and a repeating task is marked as done separately for each day.
-- **Recipes:** add, edit and delete recipes with ingredients, an optional prep time and categories. A recipe can be viewed in half, double or other quantities, and its amounts change to match. Recipes can be filtered by category or shown grouped by it.
+- **Recipes:** add, edit and delete recipes with ingredients, and optional instructions, prep time and categories. A recipe can be viewed in half, double or other quantities, and its amounts change to match. Recipes can be filtered by category or shown grouped by it.
 - **Shopping list:** check the recipes you plan to cook this week and their ingredients, in the quantity you choose, are added to one shared list, next to items added by hand. Items with the same name are shown as one row with the amounts added up, and bought items move to the bottom.
 - **Storage:** everything is saved in MongoDB.
 

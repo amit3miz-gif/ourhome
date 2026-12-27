@@ -27,10 +27,12 @@ import {
 
 // Keeps only the known fields of a validated body and trims the text.
 function toNewRecipe(body: Omit<NewRecipe, "categories"> & { categories?: string[] }): NewRecipe {
-  const { name, ingredients, prepTimeMinutes, categories = [] } = body;
+  const { name, ingredients, instructions, prepTimeMinutes, categories = [] } = body;
   return {
     name: name.trim(),
     ingredients: ingredients.map((item) => item.trim()),
+    // Empty text is the same as no instructions.
+    instructions: instructions?.trim() || undefined,
     prepTimeMinutes,
     categories: cleanCategories(categories),
   };
