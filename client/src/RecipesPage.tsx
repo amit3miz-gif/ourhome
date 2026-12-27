@@ -1,7 +1,7 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { allCategories, filterByCategory, groupByCategory, usedCategories } from "./categories";
+import { allCategories, categoryColor, filterByCategory, groupByCategory, usedCategories } from "./categories";
 import CategoryFilter from "./CategoryFilter";
 import IconButton from "./IconButton";
 import { NO_SERVER } from "./messages";
@@ -113,7 +113,13 @@ export default function RecipesPage() {
       ) : (
         groupByCategory(recipes).map((group) => (
           <section key={group.category ?? ""}>
-            <h2 className="category-title">{group.category ?? "ללא קטגוריה"}</h2>
+            <h2 className="category-title">
+              {group.category === null ? (
+                "ללא קטגוריה"
+              ) : (
+                <span className={`title-tag color-${categoryColor(group.category)}`}>{group.category}</span>
+              )}
+            </h2>
             <RecipeList recipes={group.recipes} onOpen={openDetails} />
           </section>
         ))

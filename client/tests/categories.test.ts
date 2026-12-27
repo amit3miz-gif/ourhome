@@ -1,8 +1,12 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import {
   addCategory,
   allCategories,
+  CATEGORY_COLORS,
+  categoryColor,
   DEFAULT_CATEGORIES,
   filterByCategory,
   groupByCategory,
@@ -16,6 +20,38 @@ const salad = recipe("סלט", "סלטים");
 const soup = recipe("מרק");
 const birthday = recipe("עוגת שוקולד", "קינוחים", "ימי הולדת");
 const recipes = [cake, salad, soup, birthday];
+
+describe("category colors", () => {
+  it("gives every default category its own color", () => {
+    expect(new Set(DEFAULT_CATEGORIES.map(categoryColor)).size).toBe(DEFAULT_CATEGORIES.length);
+    expect(categoryColor("חלבי")).toBe("blue");
+    expect(categoryColor("קינוחים")).toBe("pink");
+  });
+
+  it("gives an added category a color from the same set", () => {
+    const added = ["ימי הולדת", "אירוח", "BBQ", "constructor", "", "🍕"];
+    for (const name of added) expect(CATEGORY_COLORS).toContain(categoryColor(name));
+    // Not all the same one.
+    expect(new Set(added.map(categoryColor)).size).toBeGreaterThan(1);
+  });
+
+  it("always gives the same name the same color", () => {
+    // The exact color, so a change here that would recolor saved categories is noticed.
+    expect(categoryColor("ימי הולדת")).toBe("green");
+    expect(categoryColor("  ימי   הולדת ")).toBe(categoryColor("ימי הולדת"));
+    expect(categoryColor("BBQ")).toBe(categoryColor("bbq"));
+  });
+
+  it("has both colors of every name in the design files", () => {
+    const tokens = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8");
+    const styles = readFileSync(new URL("../src/App.css", import.meta.url), "utf8");
+    for (const color of CATEGORY_COLORS) {
+      expect(tokens).toContain(`--tag-${color}:`);
+      expect(tokens).toContain(`--tag-${color}-text:`);
+      expect(styles).toContain(`.color-${color} {`);
+    }
+  });
+});
 
 describe("categories", () => {
   it("offers the default categories, and then the ones that were added", () => {

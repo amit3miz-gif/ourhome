@@ -16,11 +16,27 @@
   --partner: #a84a00;
   --both: #2f6b5e;
 
+  /* Recipe categories: a light background, and a dark text of the same hue. */
+  --tag-blue: #e1ecf7;
+  --tag-blue-text: #1f4e7d;
+  --tag-red: #fae3df;
+  --tag-red-text: #8c2f22;
+  --tag-green: #e3f0e1;
+  --tag-green-text: #2f5e2b;
+  --tag-amber: #fbebcb;
+  --tag-amber-text: #74500b;
+  --tag-purple: #ece5f7;
+  --tag-purple-text: #573a8a;
+  --tag-teal: #dcf0ee;
+  --tag-teal-text: #1b5b57;
+  --tag-pink: #fbe1ec;
+  --tag-pink-text: #8a2457;
+  --tag-slate: #e8eaee;
+  --tag-slate-text: #434c5e;
+
   /* Made from the colors above. */
   --primary-hover: color-mix(in srgb, var(--primary) 82%, black);
   --primary-soft-hover: color-mix(in srgb, var(--primary-soft) 88%, var(--primary));
-  --accent-soft: color-mix(in srgb, var(--accent) 12%, white);
-  --accent-text: color-mix(in srgb, var(--accent) 85%, black);
   --surface-sunken: color-mix(in srgb, var(--primary-soft) 55%, white);
   --danger-soft: color-mix(in srgb, var(--danger) 7%, white);
   --border: color-mix(in srgb, var(--text) 14%, white);

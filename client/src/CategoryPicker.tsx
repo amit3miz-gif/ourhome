@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 
-import { addCategory, MAX_CATEGORY_LENGTH } from "./categories";
+import { addCategory, categoryColor, MAX_CATEGORY_LENGTH } from "./categories";
 import IconButton from "./IconButton";
 
 type Props = {
@@ -35,7 +35,7 @@ export default function CategoryPicker(props: Props) {
           <button
             key={category}
             type="button"
-            className="chip"
+            className={`chip color-${categoryColor(category)}`}
             aria-pressed={selected.includes(category)}
             onClick={() => toggle(category)}
           >

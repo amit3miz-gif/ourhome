@@ -1,4 +1,4 @@
-import { usedCategories } from "./categories";
+import { categoryColor, usedCategories } from "./categories";
 import type { Recipe } from "./RecipesPage";
 
 type Props = {
@@ -17,7 +17,7 @@ export default function CategoryFilter({ recipes, selected, onSelect }: Props) {
         <button
           key={category ?? ""}
           type="button"
-          className="chip"
+          className={category === null ? "chip" : `chip color-${categoryColor(category)}`}
           aria-pressed={category === selected}
           onClick={() => onSelect(category)}
         >

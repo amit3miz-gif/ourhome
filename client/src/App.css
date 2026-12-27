@@ -186,7 +186,39 @@ form .actions button[type="submit"] {
   color: var(--text-muted);
 }
 
-/* Categories */
+/* Categories. Each color class sets the two colors that tags, chips and titles use. */
+.color-blue {
+  --tag: var(--tag-blue);
+  --tag-text: var(--tag-blue-text);
+}
+.color-red {
+  --tag: var(--tag-red);
+  --tag-text: var(--tag-red-text);
+}
+.color-green {
+  --tag: var(--tag-green);
+  --tag-text: var(--tag-green-text);
+}
+.color-amber {
+  --tag: var(--tag-amber);
+  --tag-text: var(--tag-amber-text);
+}
+.color-purple {
+  --tag: var(--tag-purple);
+  --tag-text: var(--tag-purple-text);
+}
+.color-teal {
+  --tag: var(--tag-teal);
+  --tag-text: var(--tag-teal-text);
+}
+.color-pink {
+  --tag: var(--tag-pink);
+  --tag-text: var(--tag-pink-text);
+}
+.color-slate {
+  --tag: var(--tag-slate);
+  --tag-text: var(--tag-slate-text);
+}
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -209,9 +241,23 @@ form .actions button[type="submit"] {
 .chip[aria-pressed="true"]:hover {
   background: var(--primary-hover);
 }
+.chip[class*="color-"] {
+  background: var(--tag);
+  color: var(--tag-text);
+}
+.chip[class*="color-"]:hover {
+  background: color-mix(in srgb, var(--tag) 88%, var(--tag-text));
+}
+.chip[class*="color-"][aria-pressed="true"] {
+  background: var(--tag-text);
+  color: var(--on-color);
+}
+.chip[class*="color-"][aria-pressed="true"]:hover {
+  background: color-mix(in srgb, var(--tag-text) 90%, var(--tag));
+}
 .tag {
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: var(--tag);
+  color: var(--tag-text);
   border-radius: var(--radius-round);
   padding: 2px var(--space-sm);
   font-size: var(--text-xs);
@@ -220,6 +266,13 @@ form .actions button[type="submit"] {
 .category-title {
   margin: var(--space-xl) 0 0;
   font-size: var(--text-xl);
+}
+.title-tag {
+  display: inline-block;
+  background: var(--tag);
+  color: var(--tag-text);
+  border-radius: var(--radius-round);
+  padding: var(--space-2xs) var(--space-md);
 }
 .category-picker {
   display: grid;
