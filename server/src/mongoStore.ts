@@ -6,6 +6,7 @@ const recipeSchema = new mongoose.Schema<NewRecipe>(
   {
     name: { type: String, required: true },
     ingredients: { type: [String], required: true },
+    instructions: String,
     prepTimeMinutes: Number,
     categories: [String],
   },
@@ -22,6 +23,7 @@ function toRecipe(doc: NewRecipe & { _id: mongoose.Types.ObjectId }): Recipe {
     id: doc._id.toString(),
     name: doc.name,
     ingredients: [...doc.ingredients],
+    instructions: doc.instructions,
     prepTimeMinutes: doc.prepTimeMinutes,
     categories: [...(categories ?? [])],
   };
