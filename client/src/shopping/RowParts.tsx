@@ -1,4 +1,7 @@
+import { Pencil, Trash2 } from "lucide-react";
+
 import { keepNumberOrder } from "../bidi";
+import IconButton from "../IconButton";
 import type { ShoppingItem } from "./types";
 
 type Props = {
@@ -18,22 +21,18 @@ export default function RowParts({ items, recipeNameOf, onEdit, onDelete }: Prop
             <span className="item-text">{keepNumberOrder(item.text)}</span>
             <small>{recipeNameOf(item) ?? "נוסף ידנית"}</small>
           </span>
-          <button
-            type="button"
+          <IconButton
+            icon={Pencil}
+            label={`עריכה: ${item.text}`}
             className="secondary"
-            aria-label={`עריכה: ${item.text}`}
             onClick={() => onEdit(item)}
-          >
-            עריכה
-          </button>
-          <button
-            type="button"
+          />
+          <IconButton
+            icon={Trash2}
+            label={`מחיקה: ${item.text}`}
             className="danger"
-            aria-label={`מחיקה: ${item.text}`}
             onClick={() => onDelete(item)}
-          >
-            מחיקה
-          </button>
+          />
         </li>
       ))}
     </ul>

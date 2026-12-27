@@ -1,5 +1,7 @@
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import IconButton from "../IconButton";
 import { NO_SERVER } from "../messages";
 import Modal from "../Modal";
 import { addDays, formatFullDate, formatWeek, today, weekStartOf } from "./dates";
@@ -138,35 +140,30 @@ export default function SchedulePage() {
     <>
       <div className="week-nav">
         {/* In RTL the first button is on the right, so "previous" points right. */}
-        <button
-          type="button"
+        <IconButton
+          icon={ChevronRight}
+          label="השבוע הקודם"
           className="secondary"
-          aria-label="השבוע הקודם"
           onClick={() => showWeek(addDays(weekStart, -7))}
-        >
-          →
-        </button>
+        />
         <h2>{formatWeek(weekStart)}</h2>
-        <button
-          type="button"
+        <IconButton
+          icon={ChevronLeft}
+          label="השבוע הבא"
           className="secondary"
-          aria-label="השבוע הבא"
           onClick={() => showWeek(addDays(weekStart, 7))}
-        >
-          ←
-        </button>
+        />
         {weekStart !== thisWeek && (
           <button type="button" className="secondary" onClick={() => showWeek(thisWeek)}>
             השבוע
           </button>
         )}
-        <button
-          type="button"
+        <IconButton
+          icon={Plus}
+          label="הוספה"
           className="add"
           onClick={() => openNewForm(weekStart === thisWeek ? today() : weekStart)}
-        >
-          + הוספה
-        </button>
+        />
       </div>
       {!popup && errorMessage}
 
@@ -199,7 +196,8 @@ export default function SchedulePage() {
             ))}
           </ul>
           <button type="button" onClick={() => openNewForm(popup.date)}>
-            + הוספה ליום הזה
+            <Plus aria-hidden />
+            הוספה ליום הזה
           </button>
         </Modal>
       )}

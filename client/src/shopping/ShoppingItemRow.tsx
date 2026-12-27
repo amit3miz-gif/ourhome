@@ -1,6 +1,8 @@
+import { Pencil, Trash2 } from "lucide-react";
 import { Fragment } from "react";
 
 import { keepNumberOrder } from "../bidi";
+import IconButton from "../IconButton";
 import MultiplierHint from "../MultiplierHint";
 import type { ShoppingRow } from "./types";
 
@@ -32,12 +34,8 @@ export default function ShoppingItemRow({ row, recipes, onToggleBought, onEdit, 
           )}
         </span>
       </label>
-      <button type="button" className="secondary" aria-label={`עריכה: ${row.text}`} onClick={onEdit}>
-        עריכה
-      </button>
-      <button type="button" className="danger" aria-label={`מחיקה: ${row.text}`} onClick={onDelete}>
-        מחיקה
-      </button>
+      <IconButton icon={Pencil} label={`עריכה: ${row.text}`} className="secondary" onClick={onEdit} />
+      <IconButton icon={Trash2} label={`מחיקה: ${row.text}`} className="danger" onClick={onDelete} />
     </li>
   );
 }

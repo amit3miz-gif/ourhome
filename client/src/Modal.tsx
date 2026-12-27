@@ -1,4 +1,7 @@
+import { X } from "lucide-react";
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+
+import IconButton from "./IconButton";
 
 type Props = { title: string; onClose: () => void; children: ReactNode };
 
@@ -38,9 +41,7 @@ export default function Modal({ title, onClose, children }: Props) {
         <h2 id={titleId}>{title}</h2>
         {children}
         {/* Last, so that the popup opens with the focus on its content. */}
-        <button type="button" className="modal-close secondary" aria-label="סגירה" onClick={onClose}>
-          ✕
-        </button>
+        <IconButton icon={X} label="סגירה" className="modal-close secondary" onClick={onClose} />
       </div>
     </dialog>
   );

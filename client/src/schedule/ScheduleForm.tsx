@@ -1,3 +1,4 @@
+import { Check, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import {
@@ -96,7 +97,10 @@ export default function ScheduleForm({ editing, defaultDate, onSave, onCancel }:
         </label>
       </div>
       <div className="actions">
-        <button type="submit">{editing ? "שמירה" : "הוספה ללו״ז"}</button>
+        <button type="submit">
+          {editing ? <Check aria-hidden /> : <Plus aria-hidden />}
+          {editing ? "שמירה" : "הוספה ללו״ז"}
+        </button>
         <button type="button" className="secondary" onClick={onCancel}>
           ביטול
         </button>
