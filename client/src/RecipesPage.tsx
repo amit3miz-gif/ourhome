@@ -1,7 +1,9 @@
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { allCategories, filterByCategory, groupByCategory, usedCategories } from "./categories";
+import { allCategories, categoryColor, filterByCategory, groupByCategory, usedCategories } from "./categories";
 import CategoryFilter from "./CategoryFilter";
+import IconButton from "./IconButton";
 import { NO_SERVER } from "./messages";
 import Modal from "./Modal";
 import RecipeDetails from "./RecipeDetails";
@@ -90,7 +92,8 @@ export default function RecipesPage() {
     <div className="recipes-page">
       <div className="recipes-toolbar">
         <button type="button" onClick={() => show({ kind: "form", editing: null })}>
-          + מתכון חדש
+          <Plus aria-hidden />
+          מתכון חדש
         </button>
         <div className="view-toggle" role="group" aria-label="תצוגה">
           {(Object.keys(VIEWS) as View[]).map((option) => (
@@ -110,7 +113,13 @@ export default function RecipesPage() {
       ) : (
         groupByCategory(recipes).map((group) => (
           <section key={group.category ?? ""}>
-            <h2 className="category-title">{group.category ?? "ללא קטגוריה"}</h2>
+            <h2 className="category-title">
+              {group.category === null ? (
+                "ללא קטגוריה"
+              ) : (
+                <span className={`title-tag color-${categoryColor(group.category)}`}>{group.category}</span>
+              )}
+            </h2>
             <RecipeList recipes={group.recipes} onOpen={openDetails} />
           </section>
         ))
@@ -121,12 +130,18 @@ export default function RecipesPage() {
           <RecipeDetails recipe={popup.recipe} />
           {error && <p className="error">{error}</p>}
           <div className="actions">
-            <button type="button" onClick={() => show({ kind: "form", editing: popup.recipe })}>
-              עריכה
-            </button>
-            <button type="button" className="danger" onClick={() => deleteRecipe(popup.recipe)}>
-              מחיקה
-            </button>
+            <IconButton
+              icon={Pencil}
+              label="עריכה"
+              className="secondary"
+              onClick={() => show({ kind: "form", editing: popup.recipe })}
+            />
+            <IconButton
+              icon={Trash2}
+              label="מחיקה"
+              className="danger"
+              onClick={() => deleteRecipe(popup.recipe)}
+            />
           </div>
         </Modal>
       )}

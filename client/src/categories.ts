@@ -3,6 +3,29 @@ import type { Recipe } from "./RecipesPage";
 export const DEFAULT_CATEGORIES = ["חלבי", "בשרי", "פרווה", "לחמים", "יום יומי", "סלטים", "קינוחים"];
 export const MAX_CATEGORY_LENGTH = 30;
 
+const DEFAULT_COLORS: Record<string, string> = {
+  חלבי: "blue",
+  בשרי: "red",
+  פרווה: "green",
+  לחמים: "amber",
+  "יום יומי": "purple",
+  סלטים: "teal",
+  קינוחים: "pink",
+};
+// Each one is a "color-..." class in App.css.
+export const CATEGORY_COLORS = [...Object.values(DEFAULT_COLORS), "slate"];
+
+const cleanName = (text: string) => text.trim().replace(/\s+/g, " ");
+
+// A category that was added gets a color from its name, so it is the same everywhere without saving it.
+export function categoryColor(category: string): string {
+  const name = cleanName(category).toLowerCase();
+  if (Object.hasOwn(DEFAULT_COLORS, name)) return DEFAULT_COLORS[name];
+  let sum = 0;
+  for (const letter of name) sum = (sum * 31 + letter.codePointAt(0)!) % 1_000_003;
+  return CATEGORY_COLORS[sum % CATEGORY_COLORS.length];
+}
+
 // The categories the form offers: the default ones, then any other that a recipe already has.
 export function allCategories(recipes: Recipe[]): string[] {
   const added = new Set(recipes.flatMap((recipe) => recipe.categories));
@@ -36,7 +59,7 @@ export function groupByCategory(recipes: Recipe[]): CategoryGroup[] {
 
 // Adds a typed category to the selected ones, using the spelling of an existing one if there is one.
 export function addCategory(selected: string[], text: string, options: string[]): string[] {
-  const clean = text.trim().replace(/\s+/g, " ");
+  const clean = cleanName(text);
   if (!clean) return selected;
   const category =
     [...options, ...selected].find((option) => option.toLowerCase() === clean.toLowerCase()) ?? clean;

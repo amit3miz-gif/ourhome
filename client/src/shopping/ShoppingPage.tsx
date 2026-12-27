@@ -1,8 +1,10 @@
+import { BrushCleaning, ListRestart, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { keepNumberOrder } from "../bidi";
 import { filterByCategory, usedCategories } from "../categories";
 import CategoryFilter from "../CategoryFilter";
+import IconButton from "../IconButton";
 import { NO_SERVER } from "../messages";
 import Modal from "../Modal";
 import type { Recipe } from "../RecipesPage";
@@ -170,7 +172,7 @@ export default function ShoppingPage() {
             placeholder="עוד משהו? למשל: נייר טואלט"
             aria-label="פריט חדש"
           />
-          <button type="submit">הוספה</button>
+          <IconButton icon={Plus} label="הוספה" type="submit" />
         </form>
 
         {isEmpty && <p className="note">הרשימה ריקה.</p>}
@@ -194,6 +196,7 @@ export default function ShoppingPage() {
             disabled={bought.length === 0}
             onClick={() => change("DELETE", "/bought")}
           >
+            <BrushCleaning aria-hidden />
             ניקוי מה שנקנה
           </button>
           <button
@@ -202,6 +205,7 @@ export default function ShoppingPage() {
             disabled={isEmpty && list.recipeIds.length === 0}
             onClick={clearList}
           >
+            <ListRestart aria-hidden />
             רשימה חדשה
           </button>
         </div>

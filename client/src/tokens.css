@@ -1,0 +1,107 @@
+/* The look of the whole site. App.css uses only these variables. */
+:root {
+  /* The theme. A color picker only has to change these. */
+  --primary: #83395a;
+  --primary-soft: #f3e1e6;
+  --accent: #8a6116;
+  --background: #fbf6f6;
+  --text: #2f2229;
+
+  /* Fixed colors, the same in every theme. */
+  --surface: #ffffff;
+  --on-color: #ffffff;
+  --text-muted: #75636b;
+  --danger: #b3261e;
+  --me: #1f5fa8;
+  --partner: #a84a00;
+  --both: #2f6b5e;
+
+  /* Recipe categories: a light background, and a dark text of the same hue. */
+  --tag-blue: #e1ecf7;
+  --tag-blue-text: #1f4e7d;
+  --tag-red: #fae3df;
+  --tag-red-text: #8c2f22;
+  --tag-green: #e3f0e1;
+  --tag-green-text: #2f5e2b;
+  --tag-amber: #fbebcb;
+  --tag-amber-text: #74500b;
+  --tag-purple: #ece5f7;
+  --tag-purple-text: #573a8a;
+  --tag-teal: #dcf0ee;
+  --tag-teal-text: #1b5b57;
+  --tag-pink: #fbe1ec;
+  --tag-pink-text: #8a2457;
+  --tag-slate: #e8eaee;
+  --tag-slate-text: #434c5e;
+
+  /* Made from the colors above. */
+  --primary-hover: color-mix(in srgb, var(--primary) 82%, black);
+  --primary-soft-hover: color-mix(in srgb, var(--primary-soft) 88%, var(--primary));
+  --surface-sunken: color-mix(in srgb, var(--primary-soft) 55%, white);
+  --danger-soft: color-mix(in srgb, var(--danger) 7%, white);
+  --border: color-mix(in srgb, var(--text) 14%, white);
+  --border-strong: color-mix(in srgb, var(--text) 55%, white);
+  --backdrop: color-mix(in srgb, var(--text) 50%, transparent);
+  --focus-ring: 3px solid var(--accent);
+
+  /* Text */
+  --font: "Rubik Variable", system-ui, sans-serif;
+  --line-height: 1.5;
+  --text-xs: 0.8rem;
+  --text-sm: 0.9rem;
+  --text-md: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.4rem;
+  --text-title: 2.25rem;
+  --text-brand: 1.6rem;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  /* Spacing */
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+
+  /* Sizes of buttons and fields */
+  --control: 40px;
+  --control-small: 34px;
+  --icon: 20px;
+  --checkbox: 18px;
+
+  /* Corners */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-round: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px color-mix(in srgb, var(--text) 12%, transparent);
+  --shadow-md: 0 2px 10px color-mix(in srgb, var(--text) 10%, transparent);
+  --shadow-hover: 0 8px 22px color-mix(in srgb, var(--text) 18%, transparent);
+  --shadow-popup: 0 20px 60px color-mix(in srgb, var(--text) 35%, transparent);
+
+  /* Movement */
+  --speed: 150ms;
+  --lift: -2px;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --text-title: 1.75rem;
+    --text-xl: 1.25rem;
+    --text-brand: 1.4rem;
+    --space-lg: 18px;
+    --space-xl: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --speed: 0ms;
+    --lift: 0px;
+  }
+}

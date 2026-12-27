@@ -1,3 +1,4 @@
+import { Check, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { addCategory } from "./categories";
@@ -68,7 +69,10 @@ export default function RecipeForm({ editing, categoryOptions, onSave, onCancel 
         onNewCategoryChange={setNewCategory}
       />
       <div className="actions">
-        <button type="submit">{editing ? "שמירה" : "הוספת מתכון"}</button>
+        <button type="submit">
+          {editing ? <Check aria-hidden /> : <Plus aria-hidden />}
+          {editing ? "שמירה" : "הוספת מתכון"}
+        </button>
         <button type="button" className="secondary" onClick={onCancel}>
           ביטול
         </button>

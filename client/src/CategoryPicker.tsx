@@ -1,4 +1,7 @@
-import { addCategory, MAX_CATEGORY_LENGTH } from "./categories";
+import { Plus } from "lucide-react";
+
+import { addCategory, categoryColor, MAX_CATEGORY_LENGTH } from "./categories";
+import IconButton from "./IconButton";
 
 type Props = {
   options: string[];
@@ -32,7 +35,7 @@ export default function CategoryPicker(props: Props) {
           <button
             key={category}
             type="button"
-            className="chip"
+            className={`chip color-${categoryColor(category)}`}
             aria-pressed={selected.includes(category)}
             onClick={() => toggle(category)}
           >
@@ -55,9 +58,7 @@ export default function CategoryPicker(props: Props) {
           placeholder="קטגוריה חדשה"
           aria-label="קטגוריה חדשה"
         />
-        <button type="button" className="secondary" onClick={addNew}>
-          הוספה
-        </button>
+        <IconButton icon={Plus} label="הוספה" className="secondary" onClick={addNew} />
       </div>
     </fieldset>
   );

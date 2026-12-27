@@ -1,9 +1,12 @@
+import { Minus, Plus } from "lucide-react";
+
 import {
   describeMultiplier,
   MAX_MULTIPLIER,
   MIN_MULTIPLIER,
   MULTIPLIER_STEP,
 } from "../../shared/multiplier";
+import IconButton from "./IconButton";
 
 type Props = {
   multiplier: number;
@@ -16,26 +19,24 @@ export default function QuantityPicker({ multiplier, label, onChange }: Props) {
   return (
     <div className="quantity" role="group" aria-label={label}>
       <span>כמות:</span>
-      <button
-        type="button"
-        aria-label="פחות"
+      <IconButton
+        icon={Minus}
+        label="פחות"
+        className="secondary"
         disabled={multiplier <= MIN_MULTIPLIER}
         onClick={() => onChange(multiplier - MULTIPLIER_STEP)}
-      >
-        −
-      </button>
+      />
       {/* <bdi> keeps "×2½" in this order inside the Hebrew text. */}
       <bdi className="quantity-value" aria-live="polite">
         {describeMultiplier(multiplier)}
       </bdi>
-      <button
-        type="button"
-        aria-label="יותר"
+      <IconButton
+        icon={Plus}
+        label="יותר"
+        className="secondary"
         disabled={multiplier >= MAX_MULTIPLIER}
         onClick={() => onChange(multiplier + MULTIPLIER_STEP)}
-      >
-        +
-      </button>
+      />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { keepNumberOrder, removeMarks } from "../bidi";
@@ -23,7 +24,10 @@ export default function EditItemForm({ initialText, onSave, onCancel }: Props) {
     <form onSubmit={submit}>
       <input required value={text} onChange={(e) => setText(e.target.value)} aria-label="פריט" />
       <div className="actions">
-        <button type="submit">שמירה</button>
+        <button type="submit">
+          <Check aria-hidden />
+          שמירה
+        </button>
         <button type="button" className="secondary" onClick={onCancel}>
           ביטול
         </button>

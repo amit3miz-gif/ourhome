@@ -1,3 +1,6 @@
+import { Pencil, Trash2 } from "lucide-react";
+
+import IconButton from "../IconButton";
 import { formatFullDate } from "./dates";
 import { ASSIGNEE_LABELS, REPEAT_LABELS, TYPE_LABELS, type ScheduleOccurrence } from "./types";
 
@@ -39,12 +42,8 @@ export default function ItemDetails({ item, onToggleDone, onEdit, onDelete }: Pr
         )}
       </dl>
       <div className="actions">
-        <button type="button" onClick={onEdit}>
-          עריכה
-        </button>
-        <button type="button" className="danger" onClick={onDelete}>
-          מחיקה
-        </button>
+        <IconButton icon={Pencil} label="עריכה" className="secondary" onClick={onEdit} />
+        <IconButton icon={Trash2} label="מחיקה" className="danger" onClick={onDelete} />
       </div>
     </>
   );
