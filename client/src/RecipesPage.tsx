@@ -9,6 +9,7 @@ import Modal from "./Modal";
 import RecipeDetails from "./RecipeDetails";
 import RecipeForm from "./RecipeForm";
 import RecipeList from "./RecipeList";
+import { useRemembered } from "./useRemembered";
 
 export type Recipe = {
   id: string;
@@ -28,9 +29,8 @@ export default function RecipesPage() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [error, setError] = useState("");
   const [popup, setPopup] = useState<Popup | null>(null);
-  // The page stays mounted, so the view is remembered when the tab changes.
-  const [view, setView] = useState<View>("list");
-  const [chosenCategory, setChosenCategory] = useState<string | null>(null);
+  const [view, setView] = useRemembered<View>("recipes view", () => "list");
+  const [chosenCategory, setChosenCategory] = useRemembered<string | null>("recipes category", () => null);
   // Back to all the recipes when the last one in the chosen category is gone.
   const category = usedCategories(recipes).find((used) => used === chosenCategory) ?? null;
 

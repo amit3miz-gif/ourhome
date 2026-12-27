@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import IconButton from "../IconButton";
 import { NO_SERVER } from "../messages";
 import Modal from "../Modal";
+import { useRemembered } from "../useRemembered";
 import { addDays, formatFullDate, formatWeek, today, weekStartOf } from "./dates";
 import ItemDetails from "./ItemDetails";
 import ScheduleCard from "./ScheduleCard";
@@ -27,7 +28,7 @@ function sendJson(url: string, method: string, body: unknown) {
 }
 
 export default function SchedulePage() {
-  const [weekStart, setWeekStart] = useState(() => weekStartOf(today()));
+  const [weekStart, setWeekStart] = useRemembered("schedule week", () => weekStartOf(today()));
   const [items, setItems] = useState<ScheduleOccurrence[]>([]);
   const [error, setError] = useState("");
   const [popup, setPopup] = useState<Popup | null>(null);
