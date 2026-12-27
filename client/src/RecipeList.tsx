@@ -1,3 +1,4 @@
+import { keepNumberOrder } from "./bidi";
 import CategoryTags from "./CategoryTags";
 import type { Recipe } from "./RecipesPage";
 
@@ -16,7 +17,7 @@ export default function RecipeList({ recipes, onOpen }: Props) {
           </h2>
           <CategoryTags categories={recipe.categories} />
           {recipe.prepTimeMinutes !== undefined && <p>זמן הכנה: {recipe.prepTimeMinutes} דק׳</p>}
-          <p>{recipe.ingredients.join(" · ")}</p>
+          <p>{keepNumberOrder(recipe.ingredients.join(" · "))}</p>
         </li>
       ))}
     </ul>

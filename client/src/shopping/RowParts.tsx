@@ -1,3 +1,4 @@
+import { keepNumberOrder } from "../bidi";
 import type { ShoppingItem } from "./types";
 
 type Props = {
@@ -14,7 +15,7 @@ export default function RowParts({ items, recipeNameOf, onEdit, onDelete }: Prop
       {items.map((item) => (
         <li key={item.id} className="shopping-item">
           <span className="item-body">
-            <span className="item-text">{item.text}</span>
+            <span className="item-text">{keepNumberOrder(item.text)}</span>
             <small>{recipeNameOf(item) ?? "נוסף ידנית"}</small>
           </span>
           <button

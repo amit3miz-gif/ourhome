@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 
 import { allCategories, filterByCategory, groupByCategory, usedCategories } from "./categories";
 import CategoryFilter from "./CategoryFilter";
-import CategoryTags from "./CategoryTags";
 import { NO_SERVER } from "./messages";
 import Modal from "./Modal";
+import RecipeDetails from "./RecipeDetails";
 import RecipeForm from "./RecipeForm";
 import RecipeList from "./RecipeList";
 
@@ -118,14 +118,7 @@ export default function RecipesPage() {
 
       {popup?.kind === "details" && (
         <Modal title={popup.recipe.name} onClose={() => show(null)}>
-          <CategoryTags categories={popup.recipe.categories} />
-          {popup.recipe.prepTimeMinutes !== undefined && <p>זמן הכנה: {popup.recipe.prepTimeMinutes} דק׳</p>}
-          <h3>מצרכים</h3>
-          <ul>
-            {popup.recipe.ingredients.map((ingredient, index) => (
-              <li key={index}>{ingredient}</li>
-            ))}
-          </ul>
+          <RecipeDetails recipe={popup.recipe} />
           {error && <p className="error">{error}</p>}
           <div className="actions">
             <button type="button" onClick={() => show({ kind: "form", editing: popup.recipe })}>
